@@ -1,9 +1,11 @@
 """Everything the pipeline notebooks use: `from src.api import *`."""
 
+import importlib
 import importlib.util
 import json
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 _IMPORT_NAMES = {"pillow": "PIL", "opencv-python-headless": "cv2", "scikit-learn": "sklearn"}
@@ -61,10 +63,24 @@ from .views import FIGURES_DIR, bars, boxplots_by, density_lines, figure_noteboo
 
 pd.set_option("display.max_columns", 60, "display.width", 250)
 
+def _ensure_imp_compat() -> None:
+    """IPython autoreload still imports imp, removed in Python 3.12."""
+    if "imp" in sys.modules:
+        return
+    imp = types.ModuleType("imp")
+    imp.reload = importlib.reload
+    sys.modules["imp"] = imp
+
+
 _ipython = get_ipython()
-if _ipython is not None and not any(name.endswith("autoreload") for name in _ipython.extension_manager.loaded):
-    _ipython.run_line_magic("load_ext", "autoreload")
-    _ipython.run_line_magic("autoreload", "2")
+if _ipython is not None:
+    try:
+        _ensure_imp_compat()
+        if not any(name.endswith("autoreload") for name in _ipython.extension_manager.loaded):
+            _ipython.run_line_magic("load_ext", "autoreload")
+        _ipython.run_line_magic("autoreload", "2")
+    except Exception as exc:
+        print(f"Aviso: autoreload desactivado ({exc})")
 
 __all__ = [
     "FIGURES_DIR",
