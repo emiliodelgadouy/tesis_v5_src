@@ -15,7 +15,7 @@ import tensorflow as tf
 NORMALIZATION_MODES = ("zscore_robust", "zscore", "percentile", "original")
 DEFAULT_NORMALIZATION = "zscore_robust"
 ZSCORE_TAILS = ("soft", "clip")
-IQR_TO_STD = 1.349  # igual que pipeline/src/intensity.py
+IQR_TO_STD = 1.349  # igual que src/intensity.py
 _SOFT_MARGIN = 0.05  # fraccion de [0, 1] reservada para cada cola suave
 
 
